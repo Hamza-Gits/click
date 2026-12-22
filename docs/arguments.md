@@ -87,6 +87,31 @@ And from the command line:
     invoke(copy, args=['foo.txt', 'usr/david/foo.txt', 'usr/mitsuko/foo.txt'])
 ```
 
+### Optional Arguments Before Variadics
+
+An optional argument before a **required** variadic argument
+(`nargs=-1, required=True`) is ambiguous, so Click raises a {exc}`TypeError`
+when the command is parsed. Use an option instead.
+
+An optional argument before an **optional** variadic argument (`nargs=-1`,
+the default) is allowed, because tokens are assigned left-to-right. Use
+this sparingly: callers cannot skip the optional argument while still
+passing values to the variadic argument.
+
+```{eval-rst}
+.. click:example::
+
+    @click.command()
+    @click.argument('unit', default='celsius')
+    @click.argument('cities', nargs=-1)
+    def forecast(unit: str, cities: tuple[str, ...]):
+        click.echo(f"{unit}: {cities}")
+
+.. click:run::
+
+    invoke(forecast, args=['paris'])
+```
+
 ```{admonition} Note on Handling Files
 :class: note
 
